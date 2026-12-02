@@ -1,0 +1,28 @@
+# Go build artifacts
+/bin/
+/dist/
+*.test
+coverage.out
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases and sidecar files
+*.db
+*.db-shm
+*.db-wal
+
+# Node / TypeScript Trigger.dev project
+trigger/node_modules/
+trigger/.trigger/
+trigger/dist/
+trigger/build/
+trigger/coverage/
+trigger/*.tsbuildinfo
+trigger/npm-debug.log*
+
+# OS/editor files
+.DS_Store
+.idea/

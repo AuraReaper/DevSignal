@@ -1,0 +1,12 @@
+Phase 2
+
+Goal -> add two more collectors that run independently of the first.
+
+1. Add a GitHub releases collector as a second schedules.task(), polling the GitHub Releases API every two hours for a small, configurable list of repositories you want to watch, for example vercel/next.js and triggerdotdev/trigger.dev.
+
+2. Add a third schedules.task() that polls a list of RSS or Atom feeds every three hours. If one feed in that list is malformed or temporarily unreachable, the task should log it and carry on with the rest of the list rather than failing the whole run.
+
+3. All three collectors should write to the same items table, but nothing about one should affect the others.
+
+
+Testing: Trigger all three tasks and confirm each produces items tagged with the correct source. Then break the RSS collector on purpose by adding an invalid feed URL that returns a 404, and trigger it again.
