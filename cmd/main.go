@@ -18,7 +18,7 @@ func main() {
 	}
 	defer db.Close()
 
-	articleRepo := repository.NewArticleRepository(db)
+	articleRepo := repository.NewRepository(db)
 	svc := service.NewService(articleRepo)
 	h := handler.NewHandler(svc)
 	router := router.NewRouter(h)

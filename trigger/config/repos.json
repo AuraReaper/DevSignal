@@ -1,0 +1,6 @@
+{
+  "repos": [
+    { "owner": "vercel", "repo": "next.js"},
+    {"owner": "triggerdotdev", "repo": "trigger.dev"}
+  ]
+}

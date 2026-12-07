@@ -11,9 +11,10 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@trigger.dev/sdk": "4.9.1"
+    "@trigger.dev/sdk": "4.9.3"
   },
   "devDependencies": {
-    "@trigger.dev/build": "4.9.1"
+    "@trigger.dev/build": "4.9.3",
+    "@types/node": "^26.6.11"
   }
 }

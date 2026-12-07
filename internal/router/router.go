@@ -9,8 +9,9 @@ import (
 func NewRouter(h *handler.Handler) *http.ServeMux {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("POST /collect/hackernews", h.CreateArticle)
-	mux.HandleFunc("GET /articles/hackernews", h.GetLatestArticle)
+	mux.HandleFunc("POST /collect/hacker-news-articles", h.CreateArticle)
+	mux.HandleFunc("GET /articles/latest", h.GetLatestArticle)
+	mux.HandleFunc("POST /collect/github-releases", h.CreateReleaseNotes)
 
 	return mux
 }

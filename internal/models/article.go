@@ -4,23 +4,12 @@ import "time"
 
 type Article struct {
 	ID           string
-	SourceType   string
-	SourceKey    string
+	SourceType   string // eg:- github, hacker-news
+	SourceKey    string // repo, field or collection eg:-vercel/next.js, top-stories etc
 	ExternalID   string
-	CanonicalURL string
+	CanonicalURL string // link to that item
 	Title        string
 	PublishedAt  *time.Time
 	FetchedAt    time.Time
 	Story        any
-}
-
-type HackerNewsStory struct {
-	ID          int    `json:"id"`
-	Title       string `json:"title"`
-	By          string `json:"by"`
-	URL         string `json:"url"`
-	Time        int64  `json:"time"`
-	Type        string `json:"type"`
-	Score       int    `json:"score"`
-	Descendants int    `json:"descendants"`
 }

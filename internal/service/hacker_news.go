@@ -2,16 +2,20 @@ package service
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
+	"time"
+	"uuid"
 
 	models "github.com/AuraReaper/dev_signal/internal/models"
 )
 
-const baseURL = "https://hacker-news.firebaseio.com/v0"
+const hackerNewsBaseURL = "https://hacker-news.firebaseio.com/v0"
 
 func fetchTopStoryIDs() ([]int, error) {
-	resp, err := http.Get(baseURL + "/topstories.json")
+	resp, err := http.Get(hackerNewsBaseURL + "/topstories.json")
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +35,7 @@ func fetchTopStoryIDs() ([]int, error) {
 
 func fetchStory(id int) (*models.HackerNewsStory, error) {
 	// https://hacker-news.firebaseio.com/v0/item/8863.json?print=pretty
-	url := fmt.Sprintf("%s/item/%d.json", baseURL, id)
+	url := fmt.Sprintf("%s/item/%d.json", hackerNewsBaseURL, id)
 	resp, err := http.Get(url)
 	if err != nil {
 		return nil, err
@@ -44,7 +48,7 @@ func fetchStory(id int) (*models.HackerNewsStory, error) {
 
 	var story models.HackerNewsStory
 	if err := json.NewDecoder(resp.Body).Decode(&story); err != nil {
-		return nil, fmt.Errorf("decode Hacker News story %d: %w", id, err)
+		return nil, fmt.Errorf("error decoding Hacker News story %d: %w", id, err)
 	}
 
 	return &story, nil
@@ -68,4 +72,50 @@ func FetchTopStories() ([]*models.HackerNewsStory, error) {
 	}
 
 	return topStories, nil
+}
+
+func (s *Service) CreateArticle(stories []*models.HackerNewsStory) error {
+	const maxStories = 5
+	collected := 0
+
+	for _, story := range stories {
+		// test
+		if collected >= maxStories {
+			break
+		}
+
+		var publishedAt *time.Time
+		if story.Time > 0 {
+			value := time.Unix(story.Time, 0).UTC()
+			publishedAt = &value
+		}
+
+		article := models.Article{
+			ID:           uuid.New().String(),
+			SourceType:   "hacker-news",
+			SourceKey:    "top-stories",
+			ExternalID:   strconv.Itoa(story.ID),
+			CanonicalURL: story.URL,
+			Title:        story.Title,
+			PublishedAt:  publishedAt,
+			FetchedAt:    time.Now(),
+			Story:        story,
+		}
+
+		ok, err := s.repo.AddHackerNewsStory(&article)
+		if err != nil {
+			return err
+		}
+
+		if !ok {
+			return errors.New("article already present")
+		}
+		collected++
+	}
+
+	return nil
+}
+
+func (s *Service) GetLatestArticle(sourceType string) (*models.Article, error) {
+	return s.repo.GetLatestArticle(sourceType)
 }
